@@ -222,3 +222,65 @@ export const processCatchUp = (currentState, currentPrice, missedCycles) => {
 
     return { newState, summaryEvent };
 };
+
+export const applyIntervention = (currentState, actionType) => {
+    let newState = { ...currentState };
+    let eventDescription = "";
+
+    switch (actionType) {
+        case 'STIMULUS':
+            if (newState.resources.money >= 20) {
+                newState.resources.money -= 20;
+                newState.happiness += 10;
+                eventDescription = "Governo libera Auxílio Emergencial. Felicidade aumenta.";
+            }
+            break;
+        case 'RATIONING':
+            if (newState.happiness >= 15) {
+                newState.happiness -= 15;
+                newState.resources.food += 25;
+                eventDescription = "Racionamento decretado. Estoques de comida sobem, povo insatisfeito.";
+            }
+            break;
+        case 'MINING':
+            if (newState.resources.energy >= 30) {
+                newState.resources.energy -= 30;
+                newState.resources.money += 15;
+                eventDescription = "Mineração Estatal intensificada. Energia gasta para gerar caixa.";
+            }
+            break;
+        case 'TECH_SUMMIT':
+            if (newState.resources.money >= 50 && newState.resources.energy >= 20) {
+                newState.resources.money -= 50;
+                newState.resources.energy -= 20;
+                newState.technology += 5;
+                eventDescription = "Cúpula Tecnológica Global acelera o progresso.";
+            }
+            break;
+        default:
+            return newState;
+    }
+
+    // Clamp values
+    newState.resources.food = Math.max(0, Math.min(100, newState.resources.food));
+    newState.resources.money = Math.max(0, Math.min(200, newState.resources.money));
+    newState.resources.energy = Math.max(0, Math.min(100, newState.resources.energy));
+    newState.happiness = Math.max(0, Math.min(100, newState.happiness));
+    newState.technology = Math.max(0, Math.min(100, newState.technology));
+
+    // Add intervention event to history
+    if (eventDescription) {
+        const interventionEvent = {
+            month: newState.month,
+            price: newState.bitcoinPrice,
+            variation: "0.00",
+            event: `[INTERVENÇÃO] ${eventDescription}`,
+            intensity: 'MODERATE',
+            era: newState.era
+        };
+        newState.history = [interventionEvent, ...newState.history].slice(0, 50);
+        newState.lastUpdated = Date.now(); // Update timestamp so it persists
+    }
+
+    return newState;
+};

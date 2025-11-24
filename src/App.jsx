@@ -3,7 +3,8 @@ import { Users, Heart, Zap, DollarSign, Activity, Globe, FastForward, TrendingUp
 import StatsCard from './components/StatsCard';
 import EventLog from './components/EventLog';
 import PriceChart from './components/PriceChart';
-import { INITIAL_STATE, fetchBitcoinPrice, updateWorld, processCatchUp } from './lib/simulation';
+import GodModePanel from './components/GodModePanel';
+import { INITIAL_STATE, fetchBitcoinPrice, updateWorld, processCatchUp, applyIntervention } from './lib/simulation';
 
 const SIMULATION_INTERVAL = 25 * 60 * 1000; // 25 minutes
 
@@ -92,6 +93,11 @@ function App() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleIntervention = (actionType) => {
+    const newState = applyIntervention(worldState, actionType);
+    setWorldState(newState);
   };
 
   const formatTimeRemaining = () => {
@@ -280,6 +286,9 @@ function App() {
           {/* Left Column: Chart & Status */}
           <div className="lg:col-span-2 space-y-6">
             <PriceChart history={worldState.history} />
+
+            {/* God Mode Panel */}
+            <GodModePanel worldState={worldState} onIntervention={handleIntervention} />
 
             <div className="bg-gray-800/80 rounded-xl p-6 border border-gray-700 backdrop-blur-sm">
               <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
